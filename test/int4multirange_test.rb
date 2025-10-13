@@ -92,9 +92,9 @@ class Int4MultirangeTest < Minitest::Test
     multirange = ["-1".to_i...2]
     PostgresqlInt4Multirange.update_all(int4_multirange: multirange)
 
-    assert_nothing_raised do
-      PostgresqlInt4Multirange.first
-    end
+    # Verify that the multirange was properly escaped and can be retrieved
+    record = PostgresqlInt4Multirange.first
+    assert_equal multirange, record.int4_multirange
   end
 
   def test_infinity_values

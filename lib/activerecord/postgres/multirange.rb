@@ -66,10 +66,25 @@ end
 # Install patches when the gem is loaded
 ActiveRecord::Postgres::Multirange.install!
 
-# Hook into ActiveRecord's connection establishment to ensure types are loaded
+# Hook into connection establishment to reload type map with our patches
+# This ensures multirange types are discovered and registered
 ActiveSupport.on_load(:active_record) do
-  ActiveRecord::Base.connection_pool.with_connection do |conn|
-    # Force type map reload after our patches are in place
-    conn.reload_type_map if conn.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
-  end if ActiveRecord::Base.connected?
+  # Reload type map for existing connections
+  if ActiveRecord::Base.connected?
+    ActiveRecord::Base.connection_pool.connections.each do |conn|
+      if conn.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+        conn.reload_type_map
+      end
+    end
+  end
+end
+
+# Also reload after each new connection is established
+if defined?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+  ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.set_callback(
+    :checkout,
+    :after,
+    ->{ reload_type_map },
+    if: ->{ @type_map_reloaded_for_multirange.nil? }
+  )
 end

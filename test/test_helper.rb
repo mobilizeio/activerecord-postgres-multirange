@@ -25,3 +25,7 @@ def check_postgres_version
 end
 
 check_postgres_version
+
+# Force reload of type map after our patches are in place
+# This ensures multirange types are discovered and registered
+ActiveRecord::Base.connection.reload_type_map
