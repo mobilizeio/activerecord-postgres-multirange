@@ -128,6 +128,16 @@ class Int4MultirangeTest < Minitest::Test
     assert_nil record.my_column
   end
 
+  def test_happy_path
+    model = MyTestModel.create! my_column: [1...10, 5...30]
+    assert_equal [1...30], model.reload.my_column
+
+    curr_values = model.my_column
+    new_values = curr_values + [100...200]
+    model.update! my_column: new_values
+    assert_equal [1...30, 100...200], model.reload.my_column
+  end
+
   private
 
   # Tests that a value can be assigned, saved to the database, reloaded, and
