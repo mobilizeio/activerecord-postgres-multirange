@@ -1,13 +1,86 @@
 version: 2.1
+
+# Test matrix for multiple Rails versions
+orbs:
+  ruby: circleci/ruby@2.1.0
+
 jobs:
-  build:
+  test:
+    parameters:
+      ruby-version:
+        type: string
+        default: "3.2.2"
+      rails-version:
+        type: string
+        default: "7.1.3.2"
     docker:
-      - image: ruby:3.2.2
+      - image: cimg/ruby:<< parameters.ruby-version >>
+      - image: cimg/postgres:16.0
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: activerecord_postgres_multirange_test
+    environment:
+      RAILS_VERSION: << parameters.rails-version >>
+      DATABASE_HOST: localhost
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: activerecord_postgres_multirange_test
     steps:
       - checkout
+
+      # Install dependencies
       - run:
-          name: Run the default task
+          name: Install system dependencies
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+
+      # Bundle install with specific Rails version
+      - run:
+          name: Install Ruby dependencies
           command: |
             gem install bundler -v 2.5.23
             bundle install
-            bundle exec rake
+
+      # Wait for PostgreSQL
+      - run:
+          name: Wait for PostgreSQL
+          command: dockerize -wait tcp://localhost:5432 -timeout 1m
+
+      # Create test database
+      - run:
+          name: Create test database
+          command: bundle exec rake db:create
+
+      # Run tests
+      - run:
+          name: Run tests
+          command: bundle exec rake test
+
+      # Run RuboCop
+      - run:
+          name: Run RuboCop
+          command: bundle exec rubocop
+
+workflows:
+  version: 2
+  test-matrix:
+    jobs:
+      # Test Rails 7.1.3.2 (minimum supported version)
+      - test:
+          name: "Ruby 3.2.2 / Rails 7.1.3.2"
+          ruby-version: "3.2.2"
+          rails-version: "7.1.3.2"
+
+      # Test Rails 7.2.2.2 (latest stable)
+      - test:
+          name: "Ruby 3.2.2 / Rails 7.2.2.2"
+          ruby-version: "3.2.2"
+          rails-version: "7.2.2.2"
+
+      # Test with Ruby 3.3
+      - test:
+          name: "Ruby 3.3 / Rails 7.2.2.2"
+          ruby-version: "3.3"
+          rails-version: "7.2.2.2"
