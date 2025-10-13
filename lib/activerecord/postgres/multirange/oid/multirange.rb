@@ -3,8 +3,8 @@
 module ActiveRecord
   module ConnectionAdapters
     module PostgreSQL
-      module OID # :nodoc:
-        class Multirange < Type::Value # :nodoc:
+      module OID
+        class Multirange < Type::Value
           attr_reader :subtype, :type
 
           def initialize(subtype, type = :multirange)
@@ -151,7 +151,7 @@ module ActiveRecord
               end
             end
 
-            INFINITE_FLOAT_RANGE = (-::Float::INFINITY)..(::Float::INFINITY) # :nodoc:
+            INFINITE_FLOAT_RANGE = (-::Float::INFINITY)..(::Float::INFINITY)
 
             def sanitize_bounds(from, to)
               [
