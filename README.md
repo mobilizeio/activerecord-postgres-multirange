@@ -38,6 +38,16 @@ bundle install
 
 ## Usage
 
+Create an initializer to load the gem:
+
+e.g. in config/initializers/activerecord_postgres_multirange.rb
+
+```ruby
+# frozen_string_literal: true
+
+ActiveRecord::Postgres::Multirange.initialize!
+```
+
 ### Migrations
 
 Use `t.int4multirange` in your migrations to create an int4multirange column:
