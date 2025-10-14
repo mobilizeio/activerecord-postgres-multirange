@@ -8,6 +8,8 @@ end
 
 class Int4MultirangeTest < Minitest::Test
   def setup
+    ActiveRecord::Postgres::Multirange.initialize!
+
     @connection = ActiveRecord::Base.connection
     @connection.create_table("my_test_models", force: true) do |t|
       t.int4multirange :my_column

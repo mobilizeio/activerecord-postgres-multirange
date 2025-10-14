@@ -15,6 +15,36 @@ module ActiveRecord
       class Error < StandardError; end
 
       class << self
+        def initialize!
+          # Install patches when the gem is loaded
+          install!
+
+          # Hook into connection establishment to reload type map with our patches
+          # This ensures multirange types are discovered and registered
+          ActiveSupport.on_load(:active_record) do
+            # Reload type map for existing connections
+            if ActiveRecord::Base.connected?
+              ActiveRecord::Base.connection_pool.connections.each do |conn|
+                if conn.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+                  conn.reload_type_map
+                end
+              end
+            end
+          end
+
+          # Also reload after each new connection is established
+          if defined?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
+            ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.set_callback(
+              :checkout,
+              :after,
+              ->{ reload_type_map },
+              if: ->{ @type_map_reloaded_for_multirange.nil? }
+            )
+          end
+        end
+
+        private
+
         def install!
           # Check PostgreSQL version requirement
           check_postgres_version!
@@ -31,8 +61,6 @@ module ActiveRecord
           # Load the OID handler
           require_relative "multirange/oid/multirange"
         end
-
-        private
 
         def check_postgres_version!
           # Multirange types were introduced in PostgreSQL 14
@@ -61,30 +89,4 @@ module ActiveRecord
       end
     end
   end
-end
-
-# Install patches when the gem is loaded
-ActiveRecord::Postgres::Multirange.install!
-
-# Hook into connection establishment to reload type map with our patches
-# This ensures multirange types are discovered and registered
-ActiveSupport.on_load(:active_record) do
-  # Reload type map for existing connections
-  if ActiveRecord::Base.connected?
-    ActiveRecord::Base.connection_pool.connections.each do |conn|
-      if conn.is_a?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
-        conn.reload_type_map
-      end
-    end
-  end
-end
-
-# Also reload after each new connection is established
-if defined?(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter)
-  ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.set_callback(
-    :checkout,
-    :after,
-    ->{ reload_type_map },
-    if: ->{ @type_map_reloaded_for_multirange.nil? }
-  )
 end
