@@ -20,7 +20,6 @@ module ActiveRecord
             LEFT JOIN pg_range as mr ON t.oid = mr.rngmultitypid
           SQL
 
-          # Rails 7.1 uses yield, not return
           if oids
             yield query + "WHERE t.oid IN (%s)" % oids.join(", ")
           else
