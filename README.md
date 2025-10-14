@@ -232,18 +232,6 @@ Bug reports and pull requests are welcome on GitHub at https://github.com/mobili
 6. Push to the branch (`git push origin my-new-feature`)
 7. Create a new Pull Request
 
-## Author's Notes
-
-*But, Kevin, why a gem? Why not put it in the Rails app in the first place?*
-
-Great question. Frankly, because it was easier to work on it in isolation. I started by writing it inside the core rails/rails repo as part of the ActiveRecord gem. Since it's just an extension of that gem this allowed me to focus on the functionality first. This is why the tests match the format and testing (minitest) that is used in the core rails repo.
-
-I then went about extracting the code from core rails, because it was not the intention to continue developing past the point of suiting our needs. A gem was the easiest choice because it avoided having to figure out how I could A) fit it into our application and B) have to rewrite everything to fit the conventions of the mobilize/web-app repo. Then I could move on with my life and finish the story.
-
-Or at least, that was what I was thinking at the time.
-
-I do have some concerns about maintainability, but I believe those can be managed later when we've shipped video course activities which are already behind our initial goal dates.
-
 ## License
 
 The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
