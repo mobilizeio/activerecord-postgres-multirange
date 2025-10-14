@@ -1,6 +1,6 @@
 # ActiveRecord PostgreSQL int4multirange Support
 
-[![Tests](https://circleci.com/gh/kfitzpatrick/activerecord-postgres-multirange.svg?style=shield)](https://circleci.com/gh/kfitzpatrick/activerecord-postgres-multirange)
+[![Tests](https://circleci.com/gh/mobilizeio/activerecord-postgres-multirange.svg?style=shield)](https://circleci.com/gh/mobilizeio/activerecord-postgres-multirange)
 [![Gem Version](https://badge.fury.io/rb/activerecord-postgres-multirange.svg)](https://badge.fury.io/rb/activerecord-postgres-multirange)
 
 Adds PostgreSQL `int4multirange` type support to ActiveRecord for Rails 7.1.3.2+.
