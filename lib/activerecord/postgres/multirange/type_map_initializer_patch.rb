@@ -27,7 +27,7 @@ module ActiveRecord
         end
 
         def query_conditions_for_known_type_types
-          # Add 'm' (multirange) to the list of known type types
+          # Add 'm' (multirange) to the list of known typtypes
           known_type_types = %w('r' 'e' 'd' 'm')
           <<~SQL % known_type_types.join(", ")
             WHERE
