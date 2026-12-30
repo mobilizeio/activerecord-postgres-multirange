@@ -202,14 +202,16 @@ bundle exec rake test
 |--------------|--------|
 | 7.1.3.2 | ✅ Tested |
 | 7.2.x | ✅ Tested |
-| 8.0+ | ⚠️ Not tested yet |
+| 8.0.x | ✅ Tested |
+| 8.1.4.1 | ✅ Tested |
 
 ## Roadmap
 
 - [ ] Support for other multirange types (int8multirange, nummultirange, etc.)
 - [ ] Helper methods for range operations (overlap?, contains?, etc.)
 - [ ] Arel support for multirange operators
-- [ ] Rails 8.0 compatibility testing
+- [x] Rails 8.0 compatibility testing
+- [ ] Migrate to different CI platform
 
 ## Why Only int4multirange?
 
