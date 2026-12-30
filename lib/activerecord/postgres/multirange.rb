@@ -69,6 +69,8 @@ module ActiveRecord
 
         def patch_adapter!
           return if @adapter_patched
+
+          ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.singleton_class.prepend(AdapterPatch)
           ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.prepend(AdapterPatch)
           ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.prepend(AdapterQueriesPatch)
           @adapter_patched = true

@@ -60,6 +60,17 @@ class Int4MultirangeTest < Minitest::Test
     assert_equal_round_trip(@one_to_ten_inc_twenty_to_thirty_inc_multirange, :my_column, [])
   end
 
+  def test_dump_int4multirange
+    # HACK: SchemaDumper#dump requires a Connection in ActiveRecord 7 but a Connection Pool in ActiveRecord 8.
+    # We dynamically detect which version we are calling by inspecting the first parameter ([0])'s name ([1]).
+    dump = ActiveRecord::SchemaDumper.method(:dump)
+    connection_or_pool = dump.parameters[0][1] == :connection ? @connection : @connection.pool
+
+    schema = dump.call(connection_or_pool, StringIO.new).string
+    refute_match(/unknown type/, schema)
+    assert_match(/t\.int4multirange "my_column"/, schema)
+  end
+
   def test_create_single_range_in_multirange
     assert_equal_round_trip(@new_multirange, :my_column, [1...10])
   end
